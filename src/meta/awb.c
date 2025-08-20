@@ -89,48 +89,9 @@ VGMSTREAM* init_vgmstream_awb_memory(STREAMFILE* sf, STREAMFILE* sf_acb) {
         VGMSTREAM* (*init_vgmstream_subkey)(STREAMFILE* sf, uint16_t subkey) = NULL;
         const char* extension = NULL;
 
-        if (read_u16be(subfile_offset, sf) == 0x8000) { /* (type 0=ADX, also 3?) */
-            init_vgmstream_subkey = init_vgmstream_adx_subkey; /* Okami HD (PS4) */
-            extension = "adx";
-        }
-        else if ((read_u32be(subfile_offset,sf) & 0x7f7f7f7f) == get_id32be("HCA\0")) { /* (type 2=HCA, 6=HCA-MX) */
+        if ((read_u32be(subfile_offset,sf) & 0x7f7f7f7f) == get_id32be("HCA\0")) { /* (type 2=HCA, 6=HCA-MX) */
             init_vgmstream_subkey = init_vgmstream_hca_subkey; /* most common */
             extension = "hca";
-        }
-        else if (is_id32be(subfile_offset,sf, "VAGp")) { /* (type 7=VAG, 10=HEVAG) */
-            init_vgmstream = init_vgmstream_vag; /* Ukiyo no Roushi (Vita) */
-            extension = "vag";
-        }
-        else if (is_id32be(subfile_offset,sf, "RIFF")) { /* (type 8=ATRAC3, 11=ATRAC9, also 18=ATRAC9?) */
-            init_vgmstream = init_vgmstream_riff; /* Ukiyo no Roushi (Vita) */
-            extension = "wav";
-            subfile_size = read_u32le(subfile_offset + 0x04,sf) + 0x08; /* padded size, use RIFF's */
-        }
-        else if (is_id32be(subfile_offset,sf, "CWAV")) { /* (type 9=CWAV) */
-            init_vgmstream = init_vgmstream_bcwav; /* Sonic: Lost World (3DS) */
-            extension = "bcwav";
-        }
-        else if (read_u32be(subfile_offset + 0x08,sf) >= 8000 && read_u32be(subfile_offset + 0x08,sf) <= 48000 &&
-                 read_u16be(subfile_offset + 0x0e,sf) == 0 &&
-                 read_u32be(subfile_offset + 0x18,sf) == 2 &&
-                 read_u32be(subfile_offset + 0x50,sf) == 0) { /*  (type 13=DSP, also 4=Wii?, 5=NDS?), probably should call some check function */
-            init_vgmstream = init_vgmstream_ngc_dsp_std; /* Sonic: Lost World (WiiU) */
-            extension = "dsp";
-        }
-        else if (is_id32be(subfile_offset,sf, "CWAC")) { /* (type 13=DSP, again) */
-            init_vgmstream = init_vgmstream_dsp_cwac;  /* Mario & Sonic at the Rio 2016 Olympic Games (WiiU) */
-            extension = "dsp";
-        }
-#ifdef VGM_USE_FFMPEG
-        else if (read_u32be(subfile_offset+0x00,sf) == 0x00000018 && is_id32be(subfile_offset+0x04,sf, "ftyp")) { /* (type 19=M4A) */
-            init_vgmstream = init_vgmstream_mp4_aac_ffmpeg; /* Imperial SaGa Eclipse (Browser) */
-            extension = "m4a";
-        }
-#endif
-        else if (read_u32be(subfile_offset + 0x00,sf) == 0x01000080) { /* (type 24=NXOpus) */
-            init_vgmstream =init_vgmstream_opus_std;  /* Super Mario RPG (Switch) */
-            extension = "opus";
-            load_loops = 1; /* loops not in Opus (rare) but in .acb */
         }
         else { /* 12=XMA? */
             vgm_logi("AWB: unknown codec (report)\n");

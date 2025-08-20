@@ -678,8 +678,7 @@ int vgmstream_open_stream_bf(VGMSTREAM* vgmstream, STREAMFILE* sf, off_t start_o
 
     if ((vgmstream->coding_type == coding_MSADPCM ||
             vgmstream->coding_type == coding_MSADPCM_ck ||
-            vgmstream->coding_type == coding_MSADPCM_mono) &&
-            (vgmstream->frame_size == 0 || vgmstream->frame_size > MSADPCM_MAX_BLOCK_SIZE)) {
+            vgmstream->coding_type == coding_MSADPCM_mono)) {
         VGM_LOG("VGMSTREAM: MSADPCM decoder with wrong frame size %x\n", vgmstream->frame_size);
         goto fail;
     }
@@ -775,11 +774,6 @@ int vgmstream_open_stream_bf(VGMSTREAM* vgmstream, STREAMFILE* sf, off_t start_o
 
     /* init first block for blocked layout (if not blocked this will do nothing) */
     block_update(start_offset, vgmstream);
-
-    /* EA-MT decoder is a bit finicky and needs this when channel offsets change */
-    if (vgmstream->coding_type == coding_EA_MT) {
-        flush_ea_mt(vgmstream);
-    }
 
     return 1;
 

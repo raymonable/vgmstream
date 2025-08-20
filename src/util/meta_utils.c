@@ -47,12 +47,8 @@ VGMSTREAM* alloc_metastream(meta_header_t* h) {
     if (h->name_offset)
         read_string(vgmstream->stream_name, sizeof(vgmstream->stream_name), h->name_offset, h->sf ? h->sf : h->sf_head);
     
-    if (h->coding == coding_NGC_DSP && (h->sf || h->sf_head)) {
-        if (h->coefs_offset || h->coefs_spacing)
-            dsp_read_coefs(vgmstream, h->sf ? h->sf : h->sf_head, h->coefs_offset, h->coefs_spacing, h->big_endian);
-        if (h->hists_offset || h->hists_spacing)
-            dsp_read_hist (vgmstream, h->sf ? h->sf : h->sf_head, h->hists_offset, h->hists_spacing, h->big_endian);
-    }
+    if (h->coding == coding_NGC_DSP && (h->sf || h->sf_head))
+        goto fail;
 
     if (h->open_stream) {
         if (!vgmstream_open_stream(vgmstream, h->sf ? h->sf : h->sf_body, h->stream_offset))

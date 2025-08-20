@@ -57,8 +57,7 @@ VGMSTREAM* init_vgmstream_acb(STREAMFILE* sf) {
     if (!temp_sf) goto fail;
 
     if (is_id32be(0x00, temp_sf, "CPK ")) {
-        vgmstream = init_vgmstream_cpk_memory(temp_sf, sf); /* older */
-        if (!vgmstream) goto fail;
+        goto fail;
     }
     else {
         vgmstream = init_vgmstream_awb_memory(temp_sf, sf); /* newer */

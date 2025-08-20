@@ -24,8 +24,6 @@
 #include "streamfile.h"
 #include "vgmstream_types.h"
 
-#include "coding/g72x_state.h"
-
 
 typedef struct {
     bool config_set; /* some of the mods below are set */
@@ -139,9 +137,6 @@ typedef struct {
     /* Westwood Studios decoder */
     off_t ws_frame_header_offset;       /* offset of the current frame header */
     int ws_samples_left_in_frame;       /* last decoded info */
-
-    /* state for G.721 decoder, sort of big but we might as well keep it around */
-    struct g72x_state g72x_state;
 
     /* ADX encryption */
     uint16_t adx_xor;
